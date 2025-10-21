@@ -88,6 +88,7 @@
             <table class="table table-bordered table-striped">
               <thead>
                 <tr>
+                  <th width="60">Imagen</th>
                   <th>Código</th>
                   <th>Producto</th>
                   <th>Categoría</th>
@@ -100,6 +101,16 @@
               <tbody>
                 @foreach($productos as $producto)
                 <tr>
+                  <td class="text-center">
+                    @if($producto->imagen)
+                      <img src="{{ asset('storage/' . $producto->imagen) }}"
+                           alt="{{ $producto->nombre }}"
+                           class="img-thumbnail"
+                           style="width: 50px; height: 50px; object-fit: cover;">
+                    @else
+                      <i class="fas fa-box fa-2x text-muted"></i>
+                    @endif
+                  </td>
                   <td><strong>{{ $producto->codigo }}</strong></td>
                   <td>
                     <strong>{{ $producto->nombre }}</strong>

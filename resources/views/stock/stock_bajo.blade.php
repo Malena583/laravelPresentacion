@@ -18,6 +18,9 @@
           Productos con Stock Bajo
         </h3>
         <div class="card-tools">
+          <a href="{{ route('ordenes-compra.create') }}" class="btn btn-success btn-sm">
+            <i class="fas fa-shopping-cart"></i> Crear Orden de Compra
+          </a>
           <a href="{{ route('stock.index') }}" class="btn btn-secondary btn-sm">
             <i class="fas fa-arrow-left"></i> Volver al Stock
           </a>
@@ -129,7 +132,7 @@
                           <span aria-hidden="true">&times;</span>
                         </button>
                       </div>
-                      <form method="POST" action="{{ route('stock.ajustar', $producto) }}">
+                      <form method="POST" action="{{ route('stock.ajustar_stock', $producto) }}">
                         @csrf
                         @method('PATCH')
                         <div class="modal-body">

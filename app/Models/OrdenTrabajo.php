@@ -77,10 +77,10 @@ class OrdenTrabajo extends Model
 
     // Prioridades
     const PRIORIDADES = [
-        'baja'   => 'Baja',
-        'media'  => 'Media',
-        'alta'   => 'Alta',
-        'urgent' => 'Urgente'
+        'baja'     => 'Baja',
+        'media'    => 'Media',
+        'alta'     => 'Alta',
+        'urgente'  => 'Urgente'
     ];
 
     // Tipos de servicio de TecnoServi

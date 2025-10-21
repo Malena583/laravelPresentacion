@@ -47,7 +47,7 @@
             <div class="col-md-6">
               <div class="form-group">
                 <label for="codigo">Código <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @error('codigo') is-invalid @enderror" 
+                <input type="text" class="form-control @error('codigo') is-invalid @enderror"
                        id="codigo" name="codigo" value="{{ old('codigo', $stock->codigo) }}" required>
                 @error('codigo')
                   <span class="invalid-feedback">{{ $message }}</span>
@@ -56,7 +56,7 @@
 
               <div class="form-group">
                 <label for="nombre">Nombre <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @error('nombre') is-invalid @enderror" 
+                <input type="text" class="form-control @error('nombre') is-invalid @enderror"
                        id="nombre" name="nombre" value="{{ old('nombre', $stock->nombre) }}" required>
                 @error('nombre')
                   <span class="invalid-feedback">{{ $message }}</span>
@@ -65,7 +65,7 @@
 
               <div class="form-group">
                 <label for="categoria">Categoría <span class="text-danger">*</span></label>
-                <select class="form-control @error('categoria') is-invalid @enderror" 
+                <select class="form-control @error('categoria') is-invalid @enderror"
                         id="categoria" name="categoria" required>
                   <option value="">Seleccionar categoría</option>
                   @foreach($categorias as $key => $categoria)
@@ -77,6 +77,29 @@
                 @error('categoria')
                   <span class="invalid-feedback">{{ $message }}</span>
                 @enderror
+              </div>
+
+              <div class="row">
+                <div class="col-6">
+                  <div class="form-group">
+                    <label for="marca">Marca</label>
+                    <input type="text" class="form-control @error('marca') is-invalid @enderror"
+                           id="marca" name="marca" value="{{ old('marca', $stock->marca) }}">
+                    @error('marca')
+                      <span class="invalid-feedback">{{ $message }}</span>
+                    @enderror
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+                    <label for="modelo">Modelo</label>
+                    <input type="text" class="form-control @error('modelo') is-invalid @enderror"
+                           id="modelo" name="modelo" value="{{ old('modelo', $stock->modelo) }}">
+                    @error('modelo')
+                      <span class="invalid-feedback">{{ $message }}</span>
+                    @enderror
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -125,8 +148,8 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">$</span>
                       </div>
-                      <input type="number" step="0.01" class="form-control @error('precio_compra') is-invalid @enderror" 
-                             id="precio_compra" name="precio_compra" 
+                      <input type="number" step="0.01" class="form-control @error('precio_compra') is-invalid @enderror"
+                             id="precio_compra" name="precio_compra"
                              value="{{ old('precio_compra', $stock->precio_compra) }}" min="0" required>
                       @error('precio_compra')
                         <span class="invalid-feedback">{{ $message }}</span>
@@ -141,13 +164,36 @@
                       <div class="input-group-prepend">
                         <span class="input-group-text">$</span>
                       </div>
-                      <input type="number" step="0.01" class="form-control @error('precio_venta') is-invalid @enderror" 
-                             id="precio_venta" name="precio_venta" 
+                      <input type="number" step="0.01" class="form-control @error('precio_venta') is-invalid @enderror"
+                             id="precio_venta" name="precio_venta"
                              value="{{ old('precio_venta', $stock->precio_venta) }}" min="0" required>
                       @error('precio_venta')
                         <span class="invalid-feedback">{{ $message }}</span>
                       @enderror
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-6">
+                  <div class="form-group">
+                    <label for="ubicacion">Ubicación</label>
+                    <input type="text" class="form-control @error('ubicacion') is-invalid @enderror"
+                           id="ubicacion" name="ubicacion" value="{{ old('ubicacion', $stock->ubicacion) }}">
+                    @error('ubicacion')
+                      <span class="invalid-feedback">{{ $message }}</span>
+                    @enderror
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-group">
+                    <label for="proveedor">Proveedor</label>
+                    <input type="text" class="form-control @error('proveedor') is-invalid @enderror"
+                           id="proveedor" name="proveedor" value="{{ old('proveedor', $stock->proveedor) }}">
+                    @error('proveedor')
+                      <span class="invalid-feedback">{{ $message }}</span>
+                    @enderror
                   </div>
                 </div>
               </div>
@@ -166,25 +212,34 @@
               </div>
             </div>
             <div class="col-md-4">
-              @if($stock->imagen)
-                <div class="mb-3">
+              <div id="currentImageContainer" class="mb-3">
+                @if($stock->imagen)
                   <label>Imagen Actual:</label><br>
-                  <img src="{{ asset('storage/' . $stock->imagen) }}" 
-                       alt="Imagen actual" class="img-thumbnail" style="max-width: 150px;">
-                </div>
-              @endif
-              
+                  <img id="currentImage" src="{{ asset('storage/' . $stock->imagen) }}"
+                       alt="Imagen actual" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                @endif
+              </div>
+
               <div class="form-group">
                 <label for="imagen">{{ $stock->imagen ? 'Cambiar Imagen' : 'Imagen del Producto' }}</label>
-                <input type="file" class="form-control-file @error('imagen') is-invalid @enderror" 
-                       id="imagen" name="imagen" accept="image/*">
-                @error('imagen')
-                  <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
+                <div class="custom-file">
+                  <input type="file" class="custom-file-input @error('imagen') is-invalid @enderror"
+                         id="imagen" name="imagen" accept="image/*" onchange="previewImage(event)">
+                  <label class="custom-file-label" for="imagen">Seleccionar imagen...</label>
+                  @error('imagen')
+                    <span class="invalid-feedback d-block">{{ $message }}</span>
+                  @enderror
+                </div>
+                <small class="form-text text-muted">Formatos permitidos: JPG, PNG, GIF. Máximo 2MB.</small>
               </div>
-              
-              <div class="form-check">
-                <input type="checkbox" class="form-check-input" id="activo" name="activo" value="1" 
+
+              <div id="imagePreview" class="mt-2" style="display: none;">
+                <label>Nueva imagen:</label><br>
+                <img id="preview" src="" alt="Vista previa" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+              </div>
+
+              <div class="form-check mt-3">
+                <input type="checkbox" class="form-check-input" id="activo" name="activo" value="1"
                        {{ old('activo', $stock->activo) ? 'checked' : '' }}>
                 <label class="form-check-label" for="activo">
                   Producto Activo
@@ -210,3 +265,30 @@
   </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function previewImage(event) {
+  const input = event.target;
+  const preview = document.getElementById('preview');
+  const previewContainer = document.getElementById('imagePreview');
+  const label = input.nextElementSibling;
+
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    const fileName = input.files[0].name;
+
+    reader.onload = function(e) {
+      preview.src = e.target.result;
+      previewContainer.style.display = 'block';
+    }
+
+    reader.readAsDataURL(input.files[0]);
+    label.textContent = fileName;
+  } else {
+    previewContainer.style.display = 'none';
+    label.textContent = 'Seleccionar imagen...';
+  }
+}
+</script>
+@endpush

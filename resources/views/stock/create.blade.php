@@ -204,15 +204,23 @@
             <div class="col-md-4">
               <div class="form-group">
                 <label for="imagen">Imagen del Producto</label>
-                <input type="file" class="form-control-file @error('imagen') is-invalid @enderror" 
-                       id="imagen" name="imagen" accept="image/*">
-                @error('imagen')
-                  <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
+                <div class="custom-file">
+                  <input type="file" class="custom-file-input @error('imagen') is-invalid @enderror"
+                         id="imagen" name="imagen" accept="image/*" onchange="previewImage(event)">
+                  <label class="custom-file-label" for="imagen">Seleccionar imagen...</label>
+                  @error('imagen')
+                    <span class="invalid-feedback d-block">{{ $message }}</span>
+                  @enderror
+                </div>
+                <small class="form-text text-muted">Formatos permitidos: JPG, PNG, GIF. Máximo 2MB.</small>
               </div>
-              
-              <div class="form-check">
-                <input type="checkbox" class="form-check-input" id="activo" name="activo" value="1" 
+
+              <div id="imagePreview" class="mt-2" style="display: none;">
+                <img id="preview" src="" alt="Vista previa" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+              </div>
+
+              <div class="form-check mt-3">
+                <input type="checkbox" class="form-check-input" id="activo" name="activo" value="1"
                        {{ old('activo', true) ? 'checked' : '' }}>
                 <label class="form-check-label" for="activo">
                   Producto Activo
@@ -235,3 +243,30 @@
   </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function previewImage(event) {
+  const input = event.target;
+  const preview = document.getElementById('preview');
+  const previewContainer = document.getElementById('imagePreview');
+  const label = input.nextElementSibling;
+
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    const fileName = input.files[0].name;
+
+    reader.onload = function(e) {
+      preview.src = e.target.result;
+      previewContainer.style.display = 'block';
+    }
+
+    reader.readAsDataURL(input.files[0]);
+    label.textContent = fileName;
+  } else {
+    previewContainer.style.display = 'none';
+    label.textContent = 'Seleccionar imagen...';
+  }
+}
+</script>
+@endpush

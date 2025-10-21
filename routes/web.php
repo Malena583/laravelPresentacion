@@ -10,6 +10,7 @@ use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\OrdenCompraController;
 
 /*
 |--------------------------------------------------------------------------
@@ -64,7 +65,14 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('stock/{stock}/ajustar_stock', [StockController::class, 'ajustarStock'])->name('stock.ajustar_stock');
     Route::patch('stock/{stock}/toggle_activo', [StockController::class, 'toggleActivo'])->name('stock.toggle_activo');
     Route::get('stock-bajo', [StockController::class, 'stockBajo'])->name('stock.stock_bajo');
-    
+
+    // Rutas para Órdenes de Compra
+    Route::resource('ordenes-compra', OrdenCompraController::class)->parameters(['ordenes-compra' => 'ordenes_compra']);
+    Route::patch('ordenes-compra/{orden}/cambiar-estado', [OrdenCompraController::class, 'cambiarEstado'])->name('ordenes-compra.cambiar-estado');
+    Route::get('ordenes-compra/{orden}/pdf', [OrdenCompraController::class, 'generarPdf'])->name('ordenes-compra.pdf');
+    Route::post('ordenes-compra/{orden}/enviar-email', [OrdenCompraController::class, 'enviarEmail'])->name('ordenes-compra.enviar-email');
+    Route::post('ordenes-compra/{orden}/recibir', [OrdenCompraController::class, 'recibirOrden'])->name('ordenes-compra.recibir');
+
     // Rutas para Clientes
     Route::resource('clientes', ClienteController::class)->parameters(['clientes' => 'cliente']);
     Route::patch('clientes/{cliente}/toggle_activo', [ClienteController::class, 'toggleActivo'])->name('clientes.toggle_activo');

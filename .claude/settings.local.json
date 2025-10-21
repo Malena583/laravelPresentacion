@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p resources/views/ordenes_compra)",
+      "Bash(php artisan route:list --name=ordenes-compra)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
