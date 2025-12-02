@@ -62,9 +62,9 @@
                         name="tipo_vehiculo"
                         required>
                   <option value="">Seleccione...</option>
-                  <option value="transit" {{ old('tipo_vehiculo', $vehiculo->tipo_vehiculo) == 'transit' ? 'selected' : '' }}>Ford Transit</option>
-                  <option value="kangoo" {{ old('tipo_vehiculo', $vehiculo->tipo_vehiculo) == 'kangoo' ? 'selected' : '' }}>Renault Kangoo</option>
-                  <option value="partner" {{ old('tipo_vehiculo', $vehiculo->tipo_vehiculo) == 'partner' ? 'selected' : '' }}>Peugeot Partner</option>
+                  <option value="Transit" {{ old('tipo_vehiculo', $vehiculo->tipo_vehiculo) == 'Transit' ? 'selected' : '' }}>Transit</option>
+                  <option value="Kangoo"  {{ old('tipo_vehiculo', $vehiculo->tipo_vehiculo) == 'Kangoo' ? 'selected' : '' }}>Kangoo</option>
+                  <option value="Partner" {{ old('tipo_vehiculo', $vehiculo->tipo_vehiculo) == 'Partner' ? 'selected' : '' }}>Partner</option>
                 </select>
                 @error('tipo_vehiculo')
                   <div class="invalid-feedback">{{ $message }}</div>
@@ -72,30 +72,17 @@
               </div>
             </div>
 
-            <div class="col-md-3">
-              <div class="form-group">
-                <label for="marca">Marca <span class="text-danger">*</span></label>
-                <input type="text"
-                       class="form-control @error('marca') is-invalid @enderror"
-                       id="marca"
-                       name="marca"
-                       value="{{ old('marca', $vehiculo->marca) }}"
-                       placeholder="Ej: Ford"
-                       required>
-                @error('marca')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
+            <!-- Campo Marca oculto (se autocompleta según el modelo seleccionado) -->
+            <input type="hidden" id="marca" name="marca" value="{{ old('marca', $vehiculo->marca ?? 'N/A') }}">
 
             <div class="col-md-3">
               <div class="form-group">
-                <label for="modelo_id">Modelo <span class="text-danger">*</span></label>
+                <label for="modelo_id">Marca y Modelo <span class="text-danger">*</span></label>
                 <select class="form-control @error('modelo_id') is-invalid @enderror"
                         id="modelo_id"
                         name="modelo_id"
                         required>
-                  <option value="">Seleccione un modelo</option>
+                  <option value="">Seleccione...</option>
                   @foreach($modelos as $modelo)
                     <option value="{{ $modelo->id }}" {{ old('modelo_id', $vehiculo->modelo_id) == $modelo->id ? 'selected' : '' }}>
                       {{ $modelo->marca->nombre ?? 'Sin marca' }} - {{ $modelo->nombre }}
@@ -383,12 +370,6 @@ $(document).ready(function() {
     this.value = value.charAt(0).toUpperCase() + value.slice(1);
   });
 
-  // Capitalizar primera letra de la marca
-  $('#marca').on('input', function() {
-    let value = this.value.toLowerCase();
-    this.value = value.charAt(0).toUpperCase() + value.slice(1);
-  });
-
   // Mostrar nombre del archivo seleccionado y previsualización
   $('#imagen').on('change', function() {
     var fileName = $(this).val().split('\\').pop();
@@ -407,16 +388,32 @@ $(document).ready(function() {
   });
 
   // Autocompletar marca según el modelo seleccionado
-  $('#modelo_id').on('change', function() {
-    var selectedOption = $(this).find('option:selected');
+  function setMarcaFromModelo() {
+    var selectedOption = $('#modelo_id').find('option:selected');
     var modeloText = selectedOption.text();
-    if (modeloText && modeloText !== 'Seleccione un modelo') {
+    if (modeloText && modeloText !== 'Seleccione...' && modeloText !== '') {
       var marca = modeloText.split(' - ')[0];
       if (marca && marca !== 'Sin marca') {
         $('#marca').val(marca);
+      } else {
+        $('#marca').val('N/A');
+      }
+    } else {
+      // Si no hay modelo seleccionado, mantener el valor previo o N/A
+      if (!$('#marca').val()) {
+        $('#marca').val('N/A');
       }
     }
+  }
+
+  // Ejecutar al cambiar modelo
+  $('#modelo_id').on('change', function() {
+    setMarcaFromModelo();
   });
+
+  // Inicializar marca al cargar la página (por si ya hay modelo seleccionado)
+  setMarcaFromModelo();
 });
 </script>
 @endpush
+

@@ -94,7 +94,6 @@
                   <th>Categoría</th>
                   <th>Stock</th>
                   <th>Estado</th>
-                  <th>Precio Venta</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
@@ -130,7 +129,6 @@
                       {{ $producto->estado_stock }}
                     </span>
                   </td>
-                  <td>${{ number_format($producto->precio_venta, 2) }}</td>
                   <td>
                     <div class="btn-group">
                       <a href="{{ route('stock.show', $producto) }}" class="btn btn-info btn-sm">
@@ -214,3 +212,4 @@
   </div>
 </div>
 @endsection
+

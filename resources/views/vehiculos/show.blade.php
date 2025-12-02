@@ -18,11 +18,6 @@
           <i class="fas fa-car mr-1"></i>
           Detalles del Vehículo: {{ $vehiculo->patente }}
         </h3>
-        <div class="card-tools">
-          <a href="{{ route('vehiculos.edit', $vehiculo) }}" class="btn btn-warning btn-sm">
-            <i class="fas fa-edit"></i> Editar
-          </a>
-        </div>
       </div>
 
       <div class="card-body">
@@ -63,26 +58,16 @@
           
           <div class="col-md-6">
             <table class="table table-borderless">
-              @if ($vehiculo->modelo)
-                <tr>
-                  <th width="40%">Modelo:</th>
-                  <td>{{ $vehiculo->modelo }}</td>
-                </tr>
-
-                @if ($vehiculo->marca)
-                  <tr>
-                    <th>Marca:</th>
-                    <td>
-                      <strong>{{ $vehiculo->marca }}</strong>
-                    </td>
-                  </tr>
-                @endif
-              @else
-                <tr>
-                  <th>Modelo:</th>
-                  <td><span class="text-muted">No asignado</span></td>
-                </tr>
-              @endif
+              <tr>
+                <th width="40%">Marca:</th>
+                <td>
+                  <strong>{{ $vehiculo->marca ?? 'No asignada' }}</strong>
+                </td>
+              </tr>
+              <tr>
+                <th>Modelo:</th>
+                <td>{{ $vehiculo->modelo ?? 'No asignado' }}</td>
+              </tr>
             </table>
           </div>
         </div>
@@ -90,15 +75,8 @@
 
       <div class="card-footer">
         <div class="row">
-          <div class="col-md-6">
-            <a href="{{ route('vehiculos.edit', $vehiculo) }}" class="btn btn-warning">
-              <i class="fas fa-edit"></i> Editar Vehículo
-            </a>
-          </div>
-          <div class="col-md-6 text-right">
-            <a href="{{ route('vehiculos.index') }}" class="btn btn-secondary">
-              <i class="fas fa-arrow-left"></i> Volver al Listado
-            </a>
+          <div class="col-12 text-right">
+            <a href="{{ route('vehiculos.index') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Volver al Listado</a>
           </div>
         </div>
       </div>
@@ -116,10 +94,6 @@
       </div>
       <div class="card-body">
         <table class="table table-sm table-borderless">
-          <tr>
-            <th>ID:</th>
-            <td>{{ $vehiculo->id }}</td>
-          </tr>
           <tr>
             <th>Creado:</th>
             <td>

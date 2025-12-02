@@ -160,19 +160,49 @@
                     <br>
                     <small class="text-muted">{{ $vehiculo->anio }} - {{ $vehiculo->color }}</small>
                   </td>
+
                   <td>
                     <span class="badge badge-primary">{{ $vehiculo->tipo_vehiculo_formateado }}</span>
                   </td>
-                  <td>{{ $vehiculo->marca }}</td>
-                  <td>{{ $vehiculo->modelo }}</td>
+
+                  <!-- MARCA corregida (maneja conflicto columna vs relación) -->
+                  <td>
+                    @php
+                      // intentamos obtener la relación real (si existe)
+                      $modeloRel = $vehiculo->modelo()->first();
+                    @endphp
+
+                    @if($modeloRel && $modeloRel->marca)
+                      {{ $modeloRel->marca->nombre ?? '-' }}
+                    @elseif(!empty($vehiculo->marca))
+                      {{ $vehiculo->marca }}
+                    @else
+                      <span class="text-muted">-</span>
+                    @endif
+                  </td>
+
+                  <!-- MODELO corregido (maneja conflicto columna vs relación) -->
+                  <td>
+                    @if($modeloRel)
+                      {{ $modeloRel->nombre }}
+                    @elseif(!empty($vehiculo->modelo) && !is_object($vehiculo->modelo))
+                      {{-- si columna 'modelo' existe y es texto, mostrarla --}}
+                      {{ $vehiculo->modelo }}
+                    @else
+                      <span class="text-muted">-</span>
+                    @endif
+                  </td>
+
                   <td>
                     <span class="badge badge-{{ $vehiculo->color_estado }}">
                       {{ $vehiculo->estado_formateado }}
                     </span>
                   </td>
+
                   <td class="text-right">{{ number_format($vehiculo->capacidad_carga) }} kg</td>
                   <td>{{ $vehiculo->combustible }}</td>
                   <td class="text-right">{{ number_format($vehiculo->kilometraje) }} km</td>
+
                   <td>
                     @if($vehiculo->fecha_vencimiento_vtv)
                       {{ $vehiculo->fecha_vencimiento_vtv->format('m/Y') }}
@@ -183,6 +213,7 @@
                       <span class="text-muted">N/A</span>
                     @endif
                   </td>
+
                   <td>
                     @if(count($vehiculo->alertas) > 0)
                       @foreach($vehiculo->alertas as $alerta)
@@ -192,6 +223,7 @@
                       <span class="text-success"><i class="fas fa-check-circle"></i> OK</span>
                     @endif
                   </td>
+
                   <td class="text-center">
                     <div class="btn-group btn-group-sm" role="group">
                       <a href="{{ route('vehiculos.show', $vehiculo) }}" class="btn btn-info" title="Ver detalles">
@@ -275,9 +307,6 @@ $(document).ready(function() {
     "language": {
       "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Spanish.json"
     },
-    "dom": "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
-           "<'row'<'col-sm-12'tr>>" +
-           "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
     "columnDefs": [
       { "orderable": false, "targets": [9, 10] }, // Alertas y Acciones no ordenables
       { "searchable": false, "targets": [10] } // Acciones no buscables
@@ -303,21 +332,18 @@ $(document).ready(function() {
   $('#filtroAlertas').on('change', function() {
     var value = this.value;
     if (value === 'con-alertas') {
-      // Buscar filas que NO contengan "OK" en la columna de alertas
       $.fn.dataTable.ext.search.push(
         function(settings, data, dataIndex) {
           return data[9].indexOf('OK') === -1;
         }
       );
     } else if (value === 'sin-alertas') {
-      // Buscar filas que contengan "OK" en la columna de alertas
       $.fn.dataTable.ext.search.push(
         function(settings, data, dataIndex) {
           return data[9].indexOf('OK') !== -1;
         }
       );
     } else {
-      // Limpiar filtro
       $.fn.dataTable.ext.search.pop();
     }
     table.draw();
@@ -341,3 +367,5 @@ $(document).ready(function() {
 });
 </script>
 @endpush
+
+

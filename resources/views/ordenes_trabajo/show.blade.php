@@ -297,66 +297,7 @@
             </div>
           </div>
 
-          <!-- Información del Vehículo -->
           <div class="col-md-4">
-            <div class="card card-outline card-success">
-              <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-car"></i> Información del Vehículo</h3>
-              </div>
-              <div class="card-body">
-                @if($ordenTrabajo->vehiculo)
-                  @if($ordenTrabajo->vehiculo->imagen)
-                    <div class="text-center mb-3">
-                      <img src="{{ asset('storage/' . $ordenTrabajo->vehiculo->imagen) }}" 
-                           alt="Imagen del vehículo" 
-                           class="img-fluid rounded" 
-                           style="max-height: 200px;">
-                    </div>
-                  @endif
-
-                  <table class="table table-sm">
-                    <tr>
-                      <td><strong>Patente:</strong></td>
-                      <td>{{ $ordenTrabajo->vehiculo->patente }}</td>
-                    </tr>
-                    @if($ordenTrabajo->vehiculo->marca && $ordenTrabajo->vehiculo->modelo)
-                      <tr>
-                        <td><strong>Marca:</strong></td>
-                        <td>{{ $ordenTrabajo->vehiculo->marca }}</td>
-                      </tr>
-                      <tr>
-                        <td><strong>Modelo:</strong></td>
-                        <td>{{ $ordenTrabajo->vehiculo->modelo }}</td>
-                      </tr>
-                    @endif
-                    <tr>
-                      <td><strong>Color:</strong></td>
-                      <td>
-                        <span class="badge badge-info">{{ $ordenTrabajo->vehiculo->color }}</span>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><strong>Año:</strong></td>
-                      <td>{{ $ordenTrabajo->vehiculo->anio }}</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Registrado:</strong></td>
-                      <td>{{ $ordenTrabajo->vehiculo->created_at->format('d/m/Y') }}</td>
-                    </tr>
-                  </table>
-
-                  <div class="text-center">
-                    <a href="{{ route('vehiculos.show', $ordenTrabajo->vehiculo) }}" class="btn btn-info btn-sm">
-                      <i class="fas fa-eye"></i> Ver Detalles del Vehículo
-                    </a>
-                  </div>
-                @else
-                  <p class="text-muted">No hay información del vehículo disponible.</p>
-                @endif
-              </div>
-            </div>
-
-            <!-- Acciones Rápidas -->
             <div class="card card-outline card-dark">
               <div class="card-header">
                 <h3 class="card-title"><i class="fas fa-tools"></i> Acciones</h3>
@@ -426,21 +367,9 @@
           </div>
 
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-12">
               <div class="form-group">
-                <label for="empleado_id">Asignar a Técnico</label>
-                <select class="form-control" id="empleado_id" name="empleado_id">
-                  <option value="">Seleccionar técnico...</option>
-                  @foreach(\App\Models\User::all() as $user)
-                    <option value="{{ $user->id }}">{{ $user->name }}</option>
-                  @endforeach
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="movil_id">Asignar a Grupo de Trabajo</label>
+                <label for="movil_id">Asignar a Grupo de Trabajo <span class="text-danger">*</span></label>
                 <select class="form-control" id="movil_id" name="movil_id">
                   <option value="">Seleccionar grupo...</option>
                   @foreach(\App\Models\GrupoTrabajo::where('activo', true)->get() as $grupo)
@@ -521,11 +450,10 @@ $('#asignarTareaForm').on('submit', function(e) {
   e.preventDefault();
 
   const tareaId = $('#tarea_plantilla').val();
-  const empleadoId = $('#empleado_id').val();
   const movilId = $('#movil_id').val();
 
-  if (!tareaId) {
-    alert('Debes seleccionar una tarea');
+  if (!tareaId || !movilId) {
+    alert('Debes seleccionar una tarea y un grupo de trabajo.');
     return;
   }
 
@@ -538,7 +466,6 @@ $('#asignarTareaForm').on('submit', function(e) {
     data: {
       _token: '{{ csrf_token() }}',
       orden_trabajo_id: {{ $ordenTrabajo->id }},
-      empleado_id: empleadoId,
       movil_id: movilId,
       observaciones: $('#observaciones_tarea').val()
     },

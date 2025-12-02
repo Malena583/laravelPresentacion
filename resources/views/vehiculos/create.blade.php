@@ -36,6 +36,7 @@
           <!-- Información Básica -->
           <h5 class="mb-3"><i class="fas fa-info-circle"></i> Información Básica</h5>
           <div class="row">
+
             <div class="col-md-3">
               <div class="form-group">
                 <label for="patente">Patente <span class="text-danger">*</span></label>
@@ -60,9 +61,9 @@
                         name="tipo_vehiculo"
                         required>
                   <option value="">Seleccione...</option>
-                  <option value="transit" {{ old('tipo_vehiculo') == 'transit' ? 'selected' : '' }}>Ford Transit</option>
-                  <option value="kangoo" {{ old('tipo_vehiculo') == 'kangoo' ? 'selected' : '' }}>Renault Kangoo</option>
-                  <option value="partner" {{ old('tipo_vehiculo') == 'partner' ? 'selected' : '' }}>Peugeot Partner</option>
+                  <option value="Transit" {{ old('tipo_vehiculo') == 'Transit' ? 'selected' : '' }}>Transit</option>
+                  <option value="Kangoo" {{ old('tipo_vehiculo') == 'Kangoo' ? 'selected' : '' }}>Kangoo</option>
+                  <option value="Partner" {{ old('tipo_vehiculo') == 'Partner' ? 'selected' : '' }}>Partner</option>
                 </select>
                 @error('tipo_vehiculo')
                   <div class="invalid-feedback">{{ $message }}</div>
@@ -70,30 +71,17 @@
               </div>
             </div>
 
-            <div class="col-md-3">
-              <div class="form-group">
-                <label for="marca">Marca <span class="text-danger">*</span></label>
-                <input type="text"
-                       class="form-control @error('marca') is-invalid @enderror"
-                       id="marca"
-                       name="marca"
-                       value="{{ old('marca') }}"
-                       placeholder="Ej: Ford"
-                       required>
-                @error('marca')
-                  <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
+            <!-- Campo Marca oculto -->
+            <input type="hidden" id="marca" name="marca" value="{{ old('marca') }}">
 
             <div class="col-md-3">
               <div class="form-group">
-                <label for="modelo_id">Modelo <span class="text-danger">*</span></label>
+                <label for="modelo_id">Marca y Modelo <span class="text-danger">*</span></label>
                 <select class="form-control @error('modelo_id') is-invalid @enderror"
                         id="modelo_id"
                         name="modelo_id"
                         required>
-                  <option value="">Seleccione un modelo</option>
+                  <option value="">Seleccione...</option>
                   @foreach($modelos as $modelo)
                     <option value="{{ $modelo->id }}" {{ old('modelo_id') == $modelo->id ? 'selected' : '' }}>
                       {{ $modelo->marca->nombre ?? 'Sin marca' }} - {{ $modelo->nombre }}
@@ -105,9 +93,11 @@
                 @enderror
               </div>
             </div>
+
           </div>
 
           <div class="row">
+
             <div class="col-md-3">
               <div class="form-group">
                 <label for="color">Color <span class="text-danger">*</span></label>
@@ -149,7 +139,6 @@
                        id="capacidad_carga"
                        name="capacidad_carga"
                        value="{{ old('capacidad_carga') }}"
-                       placeholder="Ej: 1500"
                        min="1"
                        required>
                 @error('capacidad_carga')
@@ -176,11 +165,13 @@
                 @enderror
               </div>
             </div>
+
           </div>
 
-          <!-- Estado y Mantenimiento -->
+          <!-- Estado -->
           <h5 class="mb-3 mt-4"><i class="fas fa-wrench"></i> Estado y Mantenimiento</h5>
           <div class="row">
+
             <div class="col-md-3">
               <div class="form-group">
                 <label for="estado">Estado del Vehículo <span class="text-danger">*</span></label>
@@ -189,10 +180,10 @@
                         name="estado"
                         required>
                   <option value="">Seleccione...</option>
-                  <option value="disponible" {{ old('estado', 'disponible') == 'disponible' ? 'selected' : '' }}>Disponible</option>
-                  <option value="en_uso" {{ old('estado') == 'en_uso' ? 'selected' : '' }}>En Uso</option>
-                  <option value="mantenimiento" {{ old('estado') == 'mantenimiento' ? 'selected' : '' }}>En Mantenimiento</option>
-                  <option value="fuera_servicio" {{ old('estado') == 'fuera_servicio' ? 'selected' : '' }}>Fuera de Servicio</option>
+                  <option value="disponible" {{ old('estado','disponible')=='disponible'?'selected':'' }}>Disponible</option>
+                  <option value="en_uso" {{ old('estado')=='en_uso'?'selected':'' }}>En Uso</option>
+                  <option value="mantenimiento" {{ old('estado')=='mantenimiento'?'selected':'' }}>En Mantenimiento</option>
+                  <option value="fuera_servicio" {{ old('estado')=='fuera_servicio'?'selected':'' }}>Fuera de Servicio</option>
                 </select>
                 @error('estado')
                   <div class="invalid-feedback">{{ $message }}</div>
@@ -207,8 +198,7 @@
                        class="form-control @error('kilometraje') is-invalid @enderror"
                        id="kilometraje"
                        name="kilometraje"
-                       value="{{ old('kilometraje', 0) }}"
-                       placeholder="Ej: 45000"
+                       value="{{ old('kilometraje',0) }}"
                        min="0"
                        required>
                 @error('kilometraje')
@@ -244,6 +234,7 @@
                 @enderror
               </div>
             </div>
+
           </div>
 
           <div class="row">
@@ -253,8 +244,7 @@
                 <textarea class="form-control @error('servicios_pendientes') is-invalid @enderror"
                           id="servicios_pendientes"
                           name="servicios_pendientes"
-                          rows="3"
-                          placeholder="Ej: Cambio de aceite programado para la próxima semana">{{ old('servicios_pendientes') }}</textarea>
+                          rows="3">{{ old('servicios_pendientes') }}</textarea>
                 @error('servicios_pendientes')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -267,8 +257,7 @@
                 <textarea class="form-control @error('observaciones') is-invalid @enderror"
                           id="observaciones"
                           name="observaciones"
-                          rows="3"
-                          placeholder="Ej: Furgoneta principal para instalaciones grandes. Equipada con herramientas completas.">{{ old('observaciones') }}</textarea>
+                          rows="3">{{ old('observaciones') }}</textarea>
                 @error('observaciones')
                   <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -295,11 +284,9 @@
                 @error('imagen')
                   <div class="invalid-feedback d-block">{{ $message }}</div>
                 @enderror
-                <small class="form-text text-muted">
-                  Formatos permitidos: JPG, JPEG, PNG, GIF. Tamaño máximo: 2MB.
-                </small>
               </div>
             </div>
+
             <div class="col-md-6">
               <div id="imagen-preview"></div>
             </div>
@@ -308,9 +295,10 @@
           @if($modelos->isEmpty())
             <div class="alert alert-warning mt-3">
               <h5><i class="icon fas fa-exclamation-triangle"></i> ¡Atención!</h5>
-              No hay modelos disponibles. Necesitas crear al menos un modelo antes de poder registrar vehículos.
+              No hay modelos disponibles.
             </div>
           @endif
+
         </div>
 
         <div class="card-footer">
@@ -327,60 +315,61 @@
             </div>
           </div>
         </div>
+
       </form>
     </div>
   </div>
 </div>
 @endsection
 
+
+
 @push('scripts')
 <script>
 $(document).ready(function() {
-  // Convertir patente a mayúsculas automáticamente
+
+  // Patente en mayúsculas
   $('#patente').on('input', function() {
     this.value = this.value.toUpperCase();
   });
 
-  // Capitalizar primera letra del color
+  // Capitalizar color
   $('#color').on('input', function() {
     let value = this.value.toLowerCase();
     this.value = value.charAt(0).toUpperCase() + value.slice(1);
   });
 
-  // Capitalizar primera letra de la marca
-  $('#marca').on('input', function() {
-    let value = this.value.toLowerCase();
-    this.value = value.charAt(0).toUpperCase() + value.slice(1);
-  });
-
-  // Mostrar nombre del archivo seleccionado y previsualización
+  // Previsualización imagen
   $('#imagen').on('change', function() {
     var fileName = $(this).val().split('\\').pop();
     $(this).siblings('.custom-file-label').addClass("selected").html(fileName);
 
-    // Previsualización de imagen
     if (this.files && this.files[0]) {
       var reader = new FileReader();
       reader.onload = function(e) {
-        $('#imagen-preview').html('<img src="' + e.target.result + '" class="img-thumbnail" style="max-width: 100%; max-height: 200px;"><p class="text-muted mt-2 text-center">Vista previa</p>');
+        $('#imagen-preview').html(
+          '<img src="' + e.target.result + '" class="img-thumbnail" style="max-width:100%; max-height:200px;">'
+        );
       }
       reader.readAsDataURL(this.files[0]);
-    } else {
-      $('#imagen-preview').html('');
     }
   });
 
-  // Autocompletar marca según el modelo seleccionado
+  // *** AUTOCOMPLETAR MARCA SEGÚN MODELO ***
   $('#modelo_id').on('change', function() {
-    var selectedOption = $(this).find('option:selected');
-    var modeloText = selectedOption.text();
-    if (modeloText && modeloText !== 'Seleccione un modelo') {
-      var marca = modeloText.split(' - ')[0];
-      if (marca && marca !== 'Sin marca') {
+    var selectedText = $(this).find('option:selected').text();
+
+    if (selectedText.includes(' - ')) {
+      var marca = selectedText.split(' - ')[0].trim();
+
+      if (marca && marca !== "Sin marca") {
         $('#marca').val(marca);
       }
     }
   });
+
 });
 </script>
 @endpush
+
+

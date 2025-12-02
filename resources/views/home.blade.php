@@ -283,7 +283,7 @@
   </div>
 
   <!-- Estado de Vehículos -->
-  @if(Auth::user()->hasAnyRole(['admin', 'supervisor']))
+  @if(auth()->user()->hasAnyRole(['admin', 'supervisor']))
   <div class="col-md-6">
     <div class="card">
       <div class="card-header bg-warning">
@@ -372,7 +372,7 @@
 </div>
 
 <!-- Botones de Reportes PDF -->
-@if(auth()->user()->hasAnyRole(['admin', 'supervisor']))
+@if(Auth::user()->hasAnyRole(['admin', 'supervisor']))
 <div class="row">
   <div class="col-12">
     <div class="card">

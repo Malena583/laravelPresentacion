@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB; // <-- ¡ESTA ES LA LÍNEA QUE FALTABA!
 
 class Stock extends Model
 {
@@ -207,12 +208,12 @@ class Stock extends Model
     public static function getEstadisticas()
     {
         return [
-            'total_productos'         => self::activos()->count(),
-            'productos_sin_stock'     => self::sinStock()->activos()->count(),
-            'productos_stock_bajo'    => self::stockBajo()->activos()->count(),
-            'valor_total_inventario'  => self::activos()->sum(\DB::raw('cantidad_actual * precio_compra')),
-            'productos_inactivos'     => self::where('activo', false)->count(),
+            'total_productos'        => self::activos()->count(),
+            'productos_sin_stock'    => self::sinStock()->activos()->count(),
+            'productos_stock_bajo'   => self::stockBajo()->activos()->count(),
+            // Corregido: se accede a DB a través del Facade importado
+            'valor_total_inventario' => self::activos()->sum(DB::raw('cantidad_actual * precio_compra')), 
+            'productos_inactivos'    => self::where('activo', false)->count(),
         ];
     }
 }
-

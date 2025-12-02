@@ -27,7 +27,7 @@ class UpdateVehiculoRequest extends FormRequest
 
         return [
             'patente' => 'required|string|max:10|unique:vehiculos,patente,' . $vehiculoId,
-            'tipo_vehiculo' => 'required|in:transit,kangoo,partner',
+            'tipo_vehiculo' => 'required|in:Transit,Kangoo,Partner',
             'marca' => 'required|string|max:50',
             'modelo_id' => 'required|exists:modelos,id',
             'color' => 'required|string|max:50',

@@ -49,14 +49,13 @@
                   </h4>
                 </div>
                 <div class="card-body">
+
                   <div class="form-group">
                     <label for="nombre">Nombre del Equipo *</label>
                     <input type="text" class="form-control @error('nombre') is-invalid @enderror"
                            id="nombre" name="nombre" value="{{ old('nombre') }}" required>
                     @error('nombre')
-                      <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                      </span>
+                      <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror
                   </div>
 
@@ -65,15 +64,14 @@
                     <textarea class="form-control @error('descripcion') is-invalid @enderror"
                               id="descripcion" name="descripcion" rows="3">{{ old('descripcion') }}</textarea>
                     @error('descripcion')
-                      <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                      </span>
+                      <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror
                   </div>
 
                   <div class="form-group">
                     <label for="lider_id">Líder del Equipo *</label>
-                    <select class="form-control @error('lider_id') is-invalid @enderror" id="lider_id" name="lider_id" required>
+                    <select class="form-control @error('lider_id') is-invalid @enderror"
+                            id="lider_id" name="lider_id" required>
                       <option value="">Seleccionar líder...</option>
                       @foreach($usuarios as $usuario)
                         <option value="{{ $usuario->id }}" {{ old('lider_id') == $usuario->id ? 'selected' : '' }}>
@@ -82,11 +80,10 @@
                       @endforeach
                     </select>
                     @error('lider_id')
-                      <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                      </span>
+                      <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror
                   </div>
+
                 </div>
               </div>
             </div>
@@ -101,9 +98,11 @@
                   </h4>
                 </div>
                 <div class="card-body">
+
                   <div class="form-group">
                     <label for="especialidad">Especialidad *</label>
-                    <select class="form-control @error('especialidad') is-invalid @enderror" id="especialidad" name="especialidad" required>
+                    <select class="form-control @error('especialidad') is-invalid @enderror"
+                            id="especialidad" name="especialidad" required>
                       <option value="">Seleccionar especialidad...</option>
                       @foreach($especialidades as $key => $especialidad)
                         <option value="{{ $key }}" {{ old('especialidad') == $key ? 'selected' : '' }}>
@@ -112,15 +111,14 @@
                       @endforeach
                     </select>
                     @error('especialidad')
-                      <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                      </span>
+                      <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror
                   </div>
 
                   <div class="form-group">
                     <label for="color">Color de Identificación</label>
-                    <select class="form-control @error('color') is-invalid @enderror" id="color" name="color">
+                    <select class="form-control @error('color') is-invalid @enderror"
+                            id="color" name="color">
                       @foreach($colores as $key => $color)
                         <option value="{{ $key }}" {{ old('color', 'primary') == $key ? 'selected' : '' }}>
                           {{ $color }}
@@ -128,9 +126,7 @@
                       @endforeach
                     </select>
                     @error('color')
-                      <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                      </span>
+                      <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror
                   </div>
 
@@ -140,15 +136,14 @@
                            id="capacidad_maxima" name="capacidad_maxima" min="1" max="10"
                            value="{{ old('capacidad_maxima', 3) }}">
                     @error('capacidad_maxima')
-                      <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                      </span>
+                      <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror
                   </div>
 
                   <div class="form-group">
                     <label for="zona_trabajo">Zona de Trabajo</label>
-                    <select class="form-control @error('zona_trabajo') is-invalid @enderror" id="zona_trabajo" name="zona_trabajo">
+                    <select class="form-control @error('zona_trabajo') is-invalid @enderror"
+                            id="zona_trabajo" name="zona_trabajo">
                       <option value="">Seleccionar zona...</option>
                       @foreach(\App\Models\GrupoTrabajo::ZONAS_TRABAJO as $key => $zona)
                         <option value="{{ $key }}" {{ old('zona_trabajo') == $key ? 'selected' : '' }}>
@@ -157,26 +152,25 @@
                       @endforeach
                     </select>
                     @error('zona_trabajo')
-                      <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                      </span>
+                      <span class="invalid-feedback"><strong>{{ $message }}</strong></span>
                     @enderror
                   </div>
 
                   <div class="form-group">
                     <div class="custom-control custom-switch">
                       <input type="hidden" name="activo" value="0">
-                      <input type="checkbox" class="custom-control-input" id="activo" name="activo" value="1"
-                             {{ old('activo', true) ? 'checked' : '' }}>
+                      <input type="checkbox" class="custom-control-input" id="activo"
+                             name="activo" value="1" {{ old('activo', true) ? 'checked' : '' }}>
                       <label class="custom-control-label" for="activo">Grupo Activo</label>
                     </div>
                   </div>
+
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Miembros del Grupo -->
+          <!-- Miembros -->
           <div class="row">
             <div class="col-12">
               <div class="card card-outline card-success">
@@ -187,21 +181,29 @@
                   </h4>
                 </div>
                 <div class="card-body">
+
                   <div class="form-group">
                     <label>Seleccionar Miembros</label>
-                    <select class="form-control select2" id="miembros" name="miembros[]" multiple>
+
+                    <select class="select2" id="miembros" name="miembros[]" multiple>
                       @foreach($usuarios as $usuario)
-                        <option value="{{ $usuario->id }}" {{ in_array($usuario->id, old('miembros', [])) ? 'selected' : '' }}>
+                        <option value="{{ $usuario->id }}"
+                          {{ in_array($usuario->id, old('miembros', [])) ? 'selected' : '' }}>
                           {{ $usuario->name }}
                         </option>
                       @endforeach
                     </select>
-                    <small class="form-text text-muted">Selecciona los miembros que formarán parte del equipo de trabajo.</small>
+
+                    <small class="form-text text-muted">
+                      Selecciona los miembros que formarán parte del equipo.
+                    </small>
                   </div>
+
                 </div>
               </div>
             </div>
           </div>
+
         </div>
 
         <div class="card-footer">
@@ -212,6 +214,7 @@
             <i class="fas fa-times"></i> Cancelar
           </a>
         </div>
+
       </form>
     </div>
   </div>
@@ -219,23 +222,33 @@
 @endsection
 
 @section('css')
-<!-- Select2 CSS -->
 <link rel="stylesheet" href="{{ asset('adminlte/plugins/select2/css/select2.min.css') }}">
 <link rel="stylesheet" href="{{ asset('adminlte/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') }}">
 @endsection
 
 @section('js')
-<!-- Select2 JS -->
 <script src="{{ asset('adminlte/plugins/select2/js/select2.full.min.js') }}"></script>
 <script>
-$(document).ready(function() {
-    // Inicializar Select2
+$(function() {
+    // Inicial general
     $('.select2').select2({
         theme: 'bootstrap4',
-        placeholder: 'Seleccionar miembros...',
-        allowClear: true,
-        width: '100%'
+        width: '100%',
+        placeholder: "Seleccionar..."
+    });
+
+    // ✔ FIX PARA MULTIPLE
+    $('#miembros').select2({
+        theme: 'bootstrap4',
+        width: '100%',
+        placeholder: "Seleccionar miembros...",
+        closeOnSelect: false
     });
 });
 </script>
 @endsection
+
+
+
+
+

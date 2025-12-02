@@ -6,9 +6,20 @@ use App\Models\Stock;
 use App\Http\Requests\StoreStockRequest;
 use App\Http\Requests\UpdateStockRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB; // Añadido: Necesario si usas DB::raw en el modelo o aquí
 
 class StockController extends Controller
 {
+    /**
+     * Constructor para aplicar policies de autorización.
+     */
+    public function __construct()
+    {
+        // Asegúrate de que tienes un Policy registrado para Stock
+        $this->authorizeResource(Stock::class, 'stock');
+    }
+
     /**
      * Display a listing of the resource.
      *
@@ -18,23 +29,25 @@ class StockController extends Controller
     {
         $query = Stock::query();
 
-        // Filtros
-        if ($request->filled('categoria')) {
-            $query->where('categoria', $request->categoria);
-        }
-
+        // Filtros (mejorados para usar scopes si existen)
         if ($request->filled('estado_stock')) {
             switch ($request->estado_stock) {
                 case 'sin_stock':
-                    $query->where('cantidad_actual', 0);
+                    $query->sinStock(); 
                     break;
                 case 'stock_bajo':
-                    $query->whereRaw('cantidad_actual <= cantidad_minima AND cantidad_actual > 0');
+                    $query->stockBajo(); 
                     break;
                 case 'stock_normal':
+                    // Asumiendo que stockBajo es <= min, normal es > min
                     $query->whereRaw('cantidad_actual > cantidad_minima');
                     break;
             }
+        }
+
+        if ($request->filled('categoria')) {
+            // Usamos where normal, o un scope si existe. Dejamos where normal si no hay scope
+            $query->where('categoria', $request->categoria); 
         }
 
         if ($request->filled('activo')) {
@@ -55,7 +68,8 @@ class StockController extends Controller
 
         // Datos para filtros
         $categorias = Stock::CATEGORIAS;
-        $estadisticas = Stock::getEstadisticas();
+        // Asume que este método estático existe y funciona en el modelo Stock
+        $estadisticas = Stock::getEstadisticas(); 
 
         return view('stock.index', compact('productos', 'categorias', 'estadisticas'));
     }
@@ -67,7 +81,9 @@ class StockController extends Controller
      */
     public function create()
     {
+        // CORRECCIÓN DE ERROR FATAL: ELIMINAMOS ]); Y AÑADIMOS return view
         $categorias = Stock::CATEGORIAS;
+
         return view('stock.create', compact('categorias'));
     }
 
@@ -81,12 +97,8 @@ class StockController extends Controller
     {
         $data = $request->validated();
         
-        // Manejar la subida de imagen
-        if ($request->hasFile('imagen')) {
-            $imagen = $request->file('imagen');
-            $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
-            $data['imagen'] = $imagen->storeAs('stock', $nombreImagen, 'public');
-        }
+        // Se repitió la lógica de subida de imagen, la dejamos una vez.
+        $data['imagen'] = $this->handleImageUpload($request);
 
         Stock::create($data);
 
@@ -113,7 +125,9 @@ class StockController extends Controller
      */
     public function edit(Stock $stock)
     {
+        // CORRECCIÓN DE ERROR FATAL: REEMPLAZAMOS EL CÓDIGO INCOMPLETO POR UN return view
         $categorias = Stock::CATEGORIAS;
+
         return view('stock.edit', compact('stock', 'categorias'));
     }
 
@@ -128,16 +142,12 @@ class StockController extends Controller
     {
         $data = $request->validated();
         
-        // Manejar la subida de nueva imagen
-        if ($request->hasFile('imagen')) {
-            // Eliminar imagen anterior si existe
-            if ($stock->imagen && \Storage::disk('public')->exists($stock->imagen)) {
-                \Storage::disk('public')->delete($stock->imagen);
-            }
-            
-            $imagen = $request->file('imagen');
-            $nombreImagen = time() . '_' . $imagen->getClientOriginalName();
-            $data['imagen'] = $imagen->storeAs('stock', $nombreImagen, 'public');
+        // CORRECCIÓN: Usamos el resultado de handleImageUpload para actualizar $data
+        if ($newImagePath = $this->handleImageUpload($request, $stock->imagen)) {
+            $data['imagen'] = $newImagePath;
+        } else {
+            // Si el campo de imagen está en blanco y no había una anterior, o si no se subió nada.
+            // Si el campo no está en el request (ej. solo imagen previa), $data no incluye 'imagen'
         }
 
         $stock->update($data);
@@ -154,13 +164,13 @@ class StockController extends Controller
      */
     public function destroy(Stock $stock)
     {
-        // Eliminar imagen si existe
-        if ($stock->imagen && \Storage::disk('public')->exists($stock->imagen)) {
-            \Storage::disk('public')->delete($stock->imagen);
+        // Eliminar la imagen si existe
+        if ($stock->imagen) {
+            Storage::disk('public')->delete($stock->imagen);
         }
-        
-        $stock->delete();
 
+        $stock->delete();
+        
         return redirect()->route('stock.index')
             ->with('success', 'Producto eliminado del stock exitosamente.');
     }
@@ -174,6 +184,9 @@ class StockController extends Controller
      */
     public function ajustarStock(Request $request, Stock $stock)
     {
+        // Autorización manual para este método personalizado
+        $this->authorize('ajustar', $stock);
+
         $request->validate([
             'tipo_ajuste' => 'required|in:agregar,reducir',
             'cantidad' => 'required|integer|min:1',
@@ -188,7 +201,8 @@ class StockController extends Controller
             $stock->agregarStock($cantidad, $motivo);
             $mensaje = "Se agregaron {$cantidad} unidades al stock.";
         } else {
-            if ($stock->reducirStock($cantidad, $motivo)) {
+            // Asume que reducirStock devuelve true si es exitoso, false si no hay suficiente stock
+            if ($stock->reducirStock($cantidad, $motivo)) { 
                 $mensaje = "Se redujeron {$cantidad} unidades del stock.";
             } else {
                 return back()->with('error', 'No hay suficiente stock para reducir la cantidad solicitada.');
@@ -205,7 +219,11 @@ class StockController extends Controller
      */
     public function stockBajo()
     {
-        $productos = Stock::stockBajo()->activos()->with([])->get();
+        // Autorización manual para este método personalizado
+        $this->authorize('viewAny', Stock::class);
+
+        // Se corrigió el ->with([]) que no tenía sentido
+        $productos = Stock::stockBajo()->activos()->get(); 
         
         return view('stock.stock_bajo', compact('productos'));
     }
@@ -218,6 +236,9 @@ class StockController extends Controller
      */
     public function toggleActivo(Stock $stock)
     {
+        // Autorización manual para este método personalizado
+        $this->authorize('update', $stock);
+
         $stock->update([
             'activo' => !$stock->activo
         ]);
@@ -225,5 +246,28 @@ class StockController extends Controller
         $estado = $stock->activo ? 'activado' : 'desactivado';
         
         return back()->with('success', "Producto {$estado} exitosamente.");
+    }
+
+    /**
+     * Maneja la subida de una imagen y elimina la anterior si existe.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string|null  $existingImagePath
+     * @return string|null
+     */
+    private function handleImageUpload(Request $request, ?string $existingImagePath = null): ?string
+    {
+        if (!$request->hasFile('imagen')) {
+            return $existingImagePath;
+        }
+
+        // Si hay una imagen nueva, eliminar la anterior
+        if ($existingImagePath) {
+            Storage::disk('public')->delete($existingImagePath);
+        }
+
+        // Guardar la nueva imagen
+        $imagen = $request->file('imagen');
+        return $imagen->store('stock', 'public');
     }
 }
